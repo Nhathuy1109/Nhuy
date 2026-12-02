@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kiểm tra tên minh chứng ĐRL</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#f2f6fa;--card:#fff;--ink:#1b2631;--mut:#5b6977;--line:#d8e1ea;--ok:#1b8560;--okbg:#e2f4ec;--bad:#c4304c;--badbg:#fde9ed;--acc:#2f5fd0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e161e;--card:#17212b;--ink:#e7edf3;--mut:#97a6b4;--line:#2a3846;--ok:#4cc79a;--okbg:#10362a;--bad:#ff8196;--badbg:#3b1a23;--acc:#86adff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e161e;--card:#17212b;--ink:#e7edf3;--mut:#97a6b4;--line:#2a3846;--ok:#4cc79a;--okbg:#10362a;--bad:#ff8196;--badbg:#3b1a23;--acc:#86adff;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+main{max-width:780px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:1.35rem;margin:0 0 4px}
+.sub{margin:0 0 14px;color:var(--mut);font-size:.92rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:12px;padding:0 14px}
+summary{padding:12px 0;font-weight:600;cursor:pointer}
+details>div{padding-bottom:14px}
+input[type=text],textarea{width:100%;padding:10px 12px;margin:4px 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:14px/1.45 ui-monospace,Consolas,monospace}
+textarea{min-height:130px;resize:vertical}
+.t{font-size:.88rem;color:var(--mut)}
+button{border:0;border-radius:10px;padding:12px 18px;font:600 1rem "Be Vietnam Pro",system-ui,sans-serif;cursor:pointer;background:var(--acc);color:#fff;margin:2px 6px 2px 0}
+button.g{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{font-size:.9rem;color:var(--mut);display:inline-flex;gap:6px;align-items:center}
+#st{font-size:.9rem;color:var(--mut);margin:6px 0 12px;min-height:1.4em}
+#sum{padding:12px 14px;border-radius:10px;font-weight:600;margin-bottom:14px}
+#sum.ok{background:var(--okbg);color:var(--ok)}#sum.bad{background:var(--badbg);color:var(--bad)}
+h3{margin:18px 0 8px;font-size:1.05rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden}
+.card>h2{display:flex;justify-content:space-between;gap:10px;margin:0;padding:11px 14px;font-size:.98rem;word-break:break-word}
+.chip{flex:none;font-size:.8rem;padding:2px 9px;border-radius:99px;height:fit-content}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.bad{background:var(--badbg);color:var(--bad)}
+.row{padding:9px 14px;border-top:1px solid var(--line);font-size:.9rem;word-break:break-word}
+.row.bad{background:var(--badbg)}
+.row ul{margin:4px 0 0;padding-left:18px;color:var(--bad)}
+.row .h{margin-top:4px;color:var(--mut);font-size:.84rem}
+ul.fe{margin:0;padding:0 14px 10px 32px;color:var(--bad);font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Kiểm tra tên thư mục và file minh chứng</h1>
+<p class="sub">Quét Google Drive, kiểm tra quy tắc đặt tên và đối chiếu với danh sách hoạt động của lớp.</p>
+
+<details open><summary>1. Danh sách hoạt động của lớp</summary><div>
+<label class="t">Google API key (bật Drive API và Sheets API)</label>
+<input type="text" id="key" placeholder="AIza...">
+<label class="t">Link Google Sheet danh sách hoạt động</label>
+<input type="text" id="sheet" placeholder="https://docs.google.com/spreadsheets/d/.../edit">
+<label class="t">Tên tab HK1</label>
+<input type="text" id="t1" value="HKI 2026-2027">
+<label class="t">Tên tab HK3</label>
+<input type="text" id="t3" value="HKIII 2025-2026">
+<button id="load">Tải danh sách hoạt động</button>
+<p class="t">Nếu không dùng API, copy các dòng từ Sheet (cột A đến U) rồi dán vào đây:</p>
+<label class="t">Dán danh sách HK1</label><textarea id="p1"></textarea>
+<label class="t">Dán danh sách HK3</label><textarea id="p3"></textarea>
+</div></details>
+
+<details open><summary>2. Thư mục minh chứng</summary><div>
+<label class="t">Link thư mục Drive (chứa các thư mục Mục, hoặc chứa thư mục từng sinh viên)</label>
+<input type="text" id="folder" placeholder="https://drive.google.com/drive/folders/...">
+<button id="scan">Quét Drive</button>
+<p class="t">Hoặc dán danh sách tên. Dòng bắt đầu bằng "Mục" là thư mục, các dòng sau là file bên trong.</p>
+<textarea id="ta" spellcheck="false" placeholder="Mục 1C_2 hoạt động_Huy046&#10;27_Tên hoạt động_HK3_1c3d_Huy046.jpg"></textarea>
+<button id="go" class="g">Kiểm tra danh sách dán</button>
+<button id="demo" class="g">Dán ví dụ</button>
+</div></details>
+
+<label><input type="checkbox" id="only"> Chỉ hiện lỗi</label>
+<div id="st" role="status"></div>
+<div id="out"></div>
+</main>
+<script>
+const VALID=['1C','1D','1E','1F','3A','3B','3C','3D','4B','4C','4D','5A','5B'];
+const ACT={HK1:null,HK3:null};
+let LAST=[];
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function nm(a,b){const x=norm(a),y=norm(b);if(!x||!y)return false;if(x.includes(y)||y.includes(x))return true;const s=new Set(x.split(' '));const t=y.split(' ');return t.filter(w=>s.has(w)).length/t.length>=0.6}
+const st=m=>{$('st').textContent=m};
+try{['key','sheet','folder','t1','t3'].forEach(k=>{const v=localStorage.getItem('kt_'+k);if(v)$(k).value=v})}catch(e){}
+const save=()=>{try{['key','sheet','folder','t1','t3'].forEach(k=>localStorage.setItem('kt_'+k,$(k).value))}catch(e){}};
+
+/* ---------- đọc danh sách hoạt động ---------- */
+function parseActs(rows){
+  const m={};
+  rows.forEach(r=>{
+    const stt=(r[1]||'').toString().trim();
+    if(!/^\d+$/.test(stt))return;
+    const f=VALID.map((c,i)=>(r[8+i]||'').toString().trim());
+    if(!f.some(v=>v==='1')||f.some(v=>v!==''&&v!=='0'&&v!=='1'))return;
+    m[stt]={name:(r[2]||'').toString(),flags:VALID.filter((c,i)=>f[i]==='1')};
+  });
+  return Object.keys(m).length?m:null;
+}
+async function loadActs(){
+  save();const key=$('key').value.trim(),sid=($('sheet').value.match(/\/d\/([\w-]+)/)||[])[1];
+  for(const [hk,tab,pa] of [['HK1',$('t1').value.trim(),$('p1').value],['HK3',$('t3').value.trim(),$('p3').value]]){
+    let rows=null;
+    if(pa.trim())rows=pa.split(/\r?\n/).map(l=>l.split('\t'));
+    else if(key&&sid&&tab){
+      const u='https://sheets.googleapis.com/v4/spreadsheets/'+sid+'/values/'+encodeURIComponent("'"+tab+"'!A1:U400")+'?key='+key;
+      try{const r=await fetch(u);if(!r.ok)throw new Error(r.status);rows=(await r.json()).values||[]}
+      catch(e){st('Không đọc được tab "'+tab+'" ('+e.message+'). Kiểm tra API key, quyền chia sẻ Sheet và tên tab.');}
+    }
+    ACT[hk]=rows?parseActs(rows):null;
+  }
+  const n1=ACT.HK1?Object.keys(ACT.HK1).length:0,n3=ACT.HK3?Object.keys(ACT.HK3).length:0;
+  st('Đã nạp danh sách hoạt động: HK1 có '+n1+', HK3 có '+n3+'.');
+}
+
+/* ---------- quét Drive ---------- */
+async function list(id,key){
+  let out=[],tok='';
+  do{
+    const u='https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent("'"+id+"' in parents and trashed=false")+'&fields=nextPageToken,files(id,name,mimeType)&pageSize=1000&key='+key+(tok?'&pageToken='+tok:'');
+    const r=await fetch(u);if(!r.ok)throw new Error('Drive API '+r.status);
+    const j=await r.json();out=out.concat(j.files||[]);tok=j.nextPageToken||'';
+  }while(tok);
+  return out;
+}
+const isDir=x=>x.mimeType==='application/vnd.google-apps.folder';
+async function walk(id,name,key,depth){
+  const items=await list(id,key),subs=items.filter(isDir),groups=[];
+  const mucs=subs.filter(s=>/^Mục\s/i.test(s.name));
+  if(mucs.length){
+    const lines=[];
+    for(const m of mucs){lines.push(m.name);(await list(m.id,key)).filter(f=>!isDir(f)).forEach(f=>lines.push(f.name))}
+    groups.push({name,text:lines.join('\n')});
+  }
+  if(depth<3)for(const s of subs.filter(s=>!/^Mục\s/i.test(s.name))){st('Đang quét: '+s.name);groups.push(...await walk(s.id,s.name,key,depth+1))}
+  return groups;
+}
+async function scan(){
+  save();const key=$('key').value.trim(),fid=($('folder').value.match(/folders\/([\w-]+)/)||$('folder').value.match(/[?&]id=([\w-]+)/)||[])[1];
+  if(!key||!fid){st('Cần nhập API key và link thư mục Drive.');return}
+  if((!ACT.HK1&&!ACT.HK3)&&($('sheet').value||$('p1').value||$('p3').value))await loadActs();
+  try{st('Đang quét Drive...');const g=await walk(fid,'Thư mục gốc',key,0);
+    if(!g.length){st('Không thấy thư mục "Mục ..." nào. Kiểm tra link và quyền chia sẻ "Bất kỳ ai có đường liên kết".');return}
+    st('Quét xong '+g.length+' nhóm.');LAST=g;render();
+  }catch(e){st('Lỗi: '+e.message+'. Kiểm tra API key, đã bật Drive API và thư mục đã chia sẻ công khai chưa.')}
+}
+
+/* ---------- kiểm tra tên ---------- */
+function parseFolder(raw){
+  const errs=[],r={raw,errs,code:null,count:null,owner:''};
+  const m=raw.match(/^Mục\s*(\S{2})_([^_]*)_(.*)$/i);
+  if(!m){errs.push('Sai dạng. Đúng: Mục 1C_14 hoạt động_Huy046');return r}
+  r.code=m[1].toUpperCase();
+  if(!VALID.includes(r.code))errs.push('Mã mục "'+m[1]+'" không tồn tại');
+  const c=m[2].match(/^(\d+) hoạt động$/);
+  if(c)r.count=+c[1];else errs.push('Phần số hoạt động phải dạng "14 hoạt động", đang là "'+m[2]+'"');
+  r.owner=m[3];
+  if(!/^[^\s_]+?\d{3}$/.test(m[3]))errs.push('Tên và 3 số cuối phải viết liền, vd Huy046, đang là "'+m[3]+'"');
+  return r;
+}
+function parseFile(raw){
+  const errs=[],i=raw.lastIndexOf('.');
+  const ext=i>0?raw.slice(i+1).toLowerCase():'',base=i>0?raw.slice(0,i):raw;
+  if(!['jpg','jpeg','png','pdf'].includes(ext))errs.push('Đuôi file phải là jpg, jpeg, png hoặc pdf');
+  const p=base.split('_');
+  if(p.length<5){errs.push('Thiếu phần. Đúng: STT_tên hoạt động_HK_mã mục_Tên+3 số cuối');return{raw,errs,chunks:[],owner:'',key:raw.toLowerCase()}}
+  const stt=p[0],hk=p[p.length-3],codes=p[p.length-2],owner=p[p.length-1],name=p.slice(1,-3).join('_').trim();
+  if(!/^\d+$/.test(stt))errs.push('STT "'+stt+'" phải là số');
+  if(!name)errs.push('Thiếu tên hoạt động');
+  if(!/^HK[13]$/.test(hk))errs.push('Học kỳ "'+hk+'" phải là HK1 hoặc HK3');
+  let chunks=[];
+  if(/^(\d[a-z])+$/i.test(codes)){
+    chunks=codes.match(/\d[a-z]/gi).map(c=>c.toUpperCase());
+    chunks.forEach(c=>{if(!VALID.includes(c))errs.push('Mã mục "'+c+'" không tồn tại')});
+  }else errs.push('Mã mục "'+codes+'" phải viết liền, vd 1c3c3d5a');
+  if(!/^[^\s_]+?\d{3}$/.test(owner))errs.push('Tên và 3 số cuối phải viết liền, vd Huy046, đang là "'+owner+'"');
+  return{raw,errs,chunks,owner,stt,hk,name,key:raw.toLowerCase()};
+}
+function analyze(text){
+  const lines=text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean),folders=[];let cur=null;
+  const open=raw=>{cur=raw?parseFolder(raw):{raw:'(file chưa nằm trong thư mục mục nào)',errs:['Cần có dòng "Mục ..." phía trên các file này'],code:null,count:null,owner:''};cur.files=[];folders.push(cur)};
+  lines.forEach(l=>{
+    let f=null,file=null;
+    if(/^Mục\s/i.test(l)){const s=l.indexOf('/');if(s>0){f=l.slice(0,s);file=l.slice(s+1)}else f=l.replace(/\/$/,'')}
+    else file=l;
+    if(f&&(!cur||cur.raw!==f))open(f);
+    if(file){if(!cur)open(null);cur.files.push(parseFile(file))}
+  });
+  const idx={};folders.forEach(f=>{if(f.code&&!idx[f.code])idx[f.code]=f});
+  folders.forEach(f=>{
+    if(f.count!=null&&f.count!==f.files.length)f.errs.push('Tên thư mục ghi '+f.count+' hoạt động nhưng có '+f.files.length+' file');
+    const seen=new Set();
+    f.files.forEach(x=>{
+      if(seen.has(x.key))x.errs.push('Trùng file trong cùng thư mục');seen.add(x.key);
+      if(f.code&&x.chunks.length&&!x.chunks.includes(f.code))x.errs.push('Mã mục trong tên file không có '+f.code+' của thư mục này');
+      if(f.owner&&x.owner&&f.owner.toLowerCase()!==x.owner.toLowerCase())x.errs.push('Tên cuối file "'+x.owner+'" khác tên thư mục "'+f.owner+'"');
+      x.chunks.forEach(c=>{
+        if(c===f.code)return;
+        const t=idx[c];
+        if(!t)x.errs.push('Chưa có thư mục Mục '+c);
+        else if(!t.files.some(y=>y.key===x.key))x.errs.push('Thiếu bản sao trong Mục '+c);
+      });
+      const L=x.hk&&ACT[x.hk];
+      if(L&&x.stt){
+        const a=L[x.stt];
+        if(!a)x.errs.push('STT '+x.stt+' không có trong danh sách hoạt động '+x.hk);
+        else{
+          if(!nm(x.name,a.name))x.errs.push('Tên hoạt động không khớp STT '+x.stt+', danh sách ghi: "'+a.name+'"');
+          x.chunks.forEach(c=>{if(!a.flags.includes(c))x.errs.push('Hoạt động '+x.stt+' không tính cho Mục '+c)});
+          const miss=a.flags.filter(c=>!x.chunks.includes(c));
+          if(miss.length)x.hint='Hoạt động này còn tính cho: '+miss.join(', ');
+        }
+      }
+    });
+  });
+  return folders;
+}
+
+/* ---------- hiển thị ---------- */
+function render(){
+  const out=$('out'),only=$('only').checked;out.textContent='';
+  if(!LAST.length){return}
+  let nfold=0,nfile=0,bad=0;const blocks=[];
+  LAST.forEach(g=>{
+    const fs=analyze(g.text);
+    const box=el('div');
+    if(LAST.length>1)box.append(el('h3',null,g.name));
+    fs.forEach(f=>{
+      nfold++;nfile+=f.files.length;
+      const fb=f.errs.length+f.files.filter(x=>x.errs.length).length;bad+=fb;
+      if(only&&!fb)return;
+      const c=el('section','card'),h=el('h2');
+      h.append(el('span',null,f.raw),el('span','chip '+(fb?'bad':'ok'),fb?fb+' lỗi':'Đúng'));
+      c.append(h);
+      if(f.errs.length){const u=el('ul','fe');f.errs.forEach(e=>u.append(el('li',null,e)));c.append(u)}
+      f.files.forEach(x=>{
+        if(only&&!x.errs.length)return;
+        const r=el('div','row'+(x.errs.length?' bad':''),(x.errs.length?'✗ ':'✓ ')+x.raw);
+        if(x.errs.length){const u=el('ul');x.errs.forEach(e=>u.append(el('li',null,e)));r.append(u)}
+        if(x.hint)r.append(el('div','h',x.hint));
+        c.append(r);
+      });
+      box.append(c);
+    });
+    blocks.push(box);
+  });
+  const s=el('div',null,bad?bad+' chỗ cần sửa trong '+nfold+' thư mục, '+nfile+' file':'Tất cả đúng: '+nfold+' thư mục, '+nfile+' file');
+  s.id='sum';s.className=bad?'bad':'ok';out.append(s);blocks.forEach(b=>out.append(b));
+}
+
+$('load').onclick=loadActs;
+$('scan').onclick=scan;
+$('only').onchange=render;
+$('go').onclick=async()=>{
+  if((!ACT.HK1&&!ACT.HK3)&&($('p1').value||$('p3').value||$('sheet').value))await loadActs();
+  LAST=[{name:'Danh sách dán',text:$('ta').value}];render();
+};
+$('demo').onclick=()=>{
+  $('ta').value=['Mục 1C_2 hoạt động_Huy046/27_Cuộc thi Olympic tiếng Anh_HK3_1c3d_Huy046.jpg','Mục 1C_2 hoạt động_Huy046/30_Tọa đàm khởi nghiệp_HK1_1c_Huy046.jpg','Mục 3D_1 hoạt động_Huy046/27_Cuộc thi Olympic tiếng Anh_HK3_1c3d_Huy046.jpg','Mục 1D_xx hd_Huy 046','5_Cổ vũ bóng đá_HK2_1d_Huy 046.png'].join('\n');
+  $('go').click();
+};
+</script>
+</body>
+</html>
